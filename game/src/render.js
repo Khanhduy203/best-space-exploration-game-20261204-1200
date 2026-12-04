@@ -71,10 +71,17 @@ export function drawAsteroids(ctx,state,cam){
 }
 export function drawShip(ctx,state,cam){
   const s=state.ship,x=s.x-cam.x,y=s.y-cam.y;
+  for(const q of (state.trail||[])){ const a=Math.max(0,q.life/q.max);
+    ctx.fillStyle=q.warm?`rgba(255,${150+Math.round(70*a)},70,${.55*a})`:`rgba(103,232,249,${.4*a})`;
+    ctx.beginPath(); ctx.arc(q.x-cam.x,q.y-cam.y,q.r*(1.6-a*.6),0,7); ctx.fill(); }
   if(state.course){ ctx.strokeStyle='rgba(255,209,102,.8)'; ctx.setLineDash([6,7]); ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(state.course.x-cam.x,state.course.y-cam.y); ctx.stroke(); ctx.setLineDash([]);
     ctx.strokeStyle=COLORS.gold; ctx.beginPath(); ctx.arc(state.course.x-cam.x,state.course.y-cam.y,12+Math.sin(state.time*5)*3,0,7); ctx.stroke(); }
   ctx.save(); ctx.translate(x,y); ctx.rotate(s.angle);
+  ctx.scale(1.2,1.2);
+  const halo=ctx.createRadialGradient(0,0,4,0,0,44);
+  halo.addColorStop(0,'rgba(125,211,252,.38)'); halo.addColorStop(1,'rgba(125,211,252,0)');
+  ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(0,0,44,0,7); ctx.fill();
   if(s.thrust){ const fl=26+Math.random()*16*(s.thrust>1?1.7:1);
     const fg=ctx.createLinearGradient(-14,0,-14-fl,0); fg.addColorStop(0,'#fff7cc'); fg.addColorStop(.4,'#ffb347'); fg.addColorStop(1,'transparent');
     ctx.fillStyle=fg; ctx.beginPath(); ctx.moveTo(-13,-6); ctx.lineTo(-14-fl,0); ctx.lineTo(-13,6); ctx.closePath(); ctx.fill(); }
@@ -87,5 +94,12 @@ export function drawShip(ctx,state,cam){
 export function drawPulses(ctx,state,cam){
   for(const p of state.pulses){ ctx.strokeStyle=`rgba(103,232,249,${Math.max(0,.85-p.t*.8)})`; ctx.lineWidth=3;
     ctx.beginPath(); ctx.arc(p.x-cam.x,p.y-cam.y,p.r,0,7); ctx.stroke(); }
+  for(const p of state.pulses){ const fade=Math.max(0,.6-p.t*.55);
+    ctx.strokeStyle=`rgba(165,243,252,${fade})`; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(p.x-cam.x,p.y-cam.y,p.r*.68,0,7); ctx.stroke();
+    ctx.strokeStyle=`rgba(255,209,102,${fade*.8})`;
+    for(let i=0;i<4;i++){ const a=state.time*1.4+i*Math.PI/2, px=p.x-cam.x, py=p.y-cam.y;
+      ctx.beginPath(); ctx.moveTo(px+Math.cos(a)*p.r*.92,py+Math.sin(a)*p.r*.92);
+      ctx.lineTo(px+Math.cos(a)*p.r*1.06,py+Math.sin(a)*p.r*1.06); ctx.stroke(); } }
 }
 export { clamp };

@@ -66,6 +66,14 @@ function step(dt){
   if(state.toastT>0)state.toastT-=dt;
   if(state.scanCooldown>0)state.scanCooldown-=dt;
   state.pulses=state.pulses.filter(p=>{ p.t+=dt; p.r+=620*dt; return p.t<1.05; });
+  if(!state.trail)state.trail=[];
+  state.trail=state.trail.filter(q=>{ q.life-=dt; q.x+=q.vx*dt; q.y+=q.vy*dt; return q.life>0; });
+  if(state.mode==='play'&&(state.ship.thrust||Math.hypot(state.ship.vx,state.ship.vy)>55)){
+    const sp=state.ship, bx=sp.x-Math.cos(sp.angle)*24, by=sp.y-Math.sin(sp.angle)*24;
+    for(let i=0;i<2;i++) state.trail.push({x:bx+(Math.random()-.5)*7,y:by+(Math.random()-.5)*7,
+      vx:-Math.cos(sp.angle)*70-sp.vx*.22,vy:-Math.sin(sp.angle)*70-sp.vy*.22,
+      life:.85,max:.85,r:4.5+Math.random()*3,warm:i===0});
+    if(state.trail.length>150)state.trail.splice(0,state.trail.length-150); }
   if(state.mode!=='play')return;
   state.elapsed+=dt;
   // touch / drag steering: thrust toward drag point
@@ -114,6 +122,11 @@ if(shot){
     stations[0].x=ring.x-560; stations[0].y=ring.y+230; // frame planet + station together
     placeNear(ring,-60,215); state.ship.thrust=1.9; state.ship.fuel=72; state.ship.hull=88; state.ship.angle=-.5;
     state.course={x:ring.x+40,y:ring.y-40}; state.pulses.push({x:state.ship.x,y:state.ship.y,r:240,t:.35});
+    state.pulses.push({x:state.ship.x,y:state.ship.y,r:118,t:.06});
+    state.trail=[]; for(let i=1;i<=17;i++){ const d=26+i*15, sway=Math.sin(i*1.7)*5;
+      state.trail.push({x:state.ship.x-Math.cos(-.5)*d-Math.sin(-.5)*sway,
+        y:state.ship.y-Math.sin(-.5)*d+Math.cos(-.5)*sway,vx:-38,vy:20,
+        life:1.05-i*.04,max:1.05,r:4+i*.6,warm:i%2===1}); }
     state.toast='Charted '+planets[2].name+'  +'+planets[2].reward+' cr'; state.toastT=99;
   } else if(shot==='chart'){
     sites.filter(s=>s.type!=='home').slice(0,13).forEach(s=>discoverSite(state,s));
